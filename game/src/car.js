@@ -26,7 +26,7 @@ export function createCar(def, name, opts = {}) {
     lap: 0, cpIndex: 0, armed: false,
     raceTime: 0, lapStart: 0, lastLap: 0, bestLap: Infinity,
     finished: false, finishTime: 0,
-    wrongWayT: 0,
+    wrongWayT: 0, stuckT: 0,
     // per-step events, refreshed each stepCar call
     scraped: 0, offroad: false, drifting: false, speed: 0,
   };
@@ -163,27 +163,35 @@ export function stepCar(car, input, track, dt) {
     }
   }
 
-  // Wall: outside the asphalt edge plus shoulder is a barrier.
+  // Wall: outside the asphalt edge plus shoulder is a barrier. The wall
+  // slides rather than pins: only the velocity component pointing into the
+  // barrier is removed, so tangential speed carries the car along the wall
+  // and throttle can still build pace (or the player can steer back on).
   const wallLat = track.halfWidth + 14 - CAR_HALF_WIDTH;
   if (Math.abs(q.lat) > wallLat) {
     const p = track.pts[q.idx];
     const nx = -track.ty[q.idx]; // left normal
     const ny = track.tx[q.idx];
     const sign = q.lat > 0 ? 1 : -1;
-    // Clamp position to the wall line.
-    car.x = p.x + nx * wallLat * sign;
-    car.y = p.y + ny * wallLat * sign;
-    // Kill velocity into the wall, scrub speed.
-    const vn = car.vx * nx * sign + car.vy * ny * sign; // outward component
+    // Clamp position to the wall line, projecting along the normal only so
+    // tangential progress along the barrier is preserved.
+    const off = (car.x - p.x) * nx + (car.y - p.y) * ny;
+    const excess = off - wallLat * sign;
+    car.x -= nx * excess;
+    car.y -= ny * excess;
+    // Outward normal velocity is the part aimed into the wall.
+    const vn = car.vx * nx * sign + car.vy * ny * sign;
     if (vn > 0) {
       car.vx -= nx * sign * vn;
       car.vy -= ny * sign * vn;
     }
-    const impact = vn;
-    car.vx *= 0.86;
-    car.vy *= 0.86;
-    ev.scraped = Math.min(1, impact / 260);
-    ev.wallHit = impact > 40;
+    ev.scraped = Math.min(1, Math.max(0, vn) / 260);
+    ev.wallHit = vn > 40;
+    // Scrub is gentle while grazing; a real hit (vn above ~80 u/s) scrubs
+    // harder. 0.995/step at 120 Hz is ~55%/s — noticeable but never a pin.
+    const scrub = vn > 80 ? 0.9 : 0.995;
+    car.vx *= scrub;
+    car.vy *= scrub;
   }
 
   // Drift flag for fx/audio: meaningful lateral slide at speed.

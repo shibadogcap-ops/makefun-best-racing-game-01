@@ -7,7 +7,7 @@
 // per car for the results board.
 
 import { CHECKPOINT_COUNT, LAPS, PLAYER_CARS, SELECT_CARDS } from './config.js';
-import { TRACK } from './track.js';
+import { TRACK, nearest, pointAt } from './track.js';
 import { createCar, placeOnGrid, stepCar } from './car.js';
 import { createField, aiInput } from './opponents.js';
 import { clamp, wrapDist } from './util.js';
@@ -166,6 +166,34 @@ function updateCarProgress(state, car, dt) {
   else car.wrongWayT = Math.max(0, car.wrongWayT - dt * 2);
 }
 
+// Stuck recovery: if the player holds throttle but barely moves for a
+// sustained stretch, they are wedged somewhere the walls won't let them
+// out. Respawning is a recovery, not a shortcut — lap, checkpoints and
+// race progress are all preserved.
+const STUCK_THROTTLE = 0.4;
+const STUCK_SPEED = 10;
+const STUCK_TIME = 2.75;
+
+function respawnPlayer(state, car) {
+  const q = nearest(TRACK, car.x, car.y);
+  const p = pointAt(TRACK, q.s);
+  car.x = p.x;
+  car.y = p.y;
+  car.angle = p.angle;
+  car.vx = 0;
+  car.vy = 0;
+  car.steer = 0;
+  car.s = ((q.s % TRACK.length) + TRACK.length) % TRACK.length;
+  car.prevS = car.s;
+  car.lat = 0;
+  car.idx = q.idx;
+  // prog, lap, cpIndex and raceTime deliberately untouched: the reset puts
+  // the car back on the racing line where it was, losing only time.
+  car.wrongWayT = 0;
+  car.stuckT = 0;
+  state.banner = { text: 'RESET', sub: 'back on track', until: state.raceTime + 1.8 };
+}
+
 // Edge-triggered actions from input.js (bitmask).
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
@@ -286,6 +314,18 @@ export function step(state, drive, dt, hooks = {}) {
     car.lastEv = ev;
     hooks.fx?.carEvents?.(car, ev, dt);
     updateCarProgress(state, car, dt);
+
+    // Player-only stuck watchdog. Requires real throttle input AND a
+    // sustained crawl, so normal slow cornering never trips it and AI
+    // cars (which always steer) are never touched.
+    if (car.isPlayer && !car.finished && state.screen === SCREEN_RACING) {
+      if (input.throttle > STUCK_THROTTLE && car.speed < STUCK_SPEED) {
+        car.stuckT += dt;
+        if (car.stuckT >= STUCK_TIME) respawnPlayer(state, car);
+      } else {
+        car.stuckT = 0;
+      }
+    }
   }
 
   updatePositions(state);
