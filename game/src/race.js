@@ -1,5 +1,5 @@
 // Race state machine for VELVET APEX:
-//   title -> select -> countdown (3-2-1-GO) -> racing -> finished
+//   title (doubles as car select) -> countdown (3-2-1-GO) -> racing -> finished
 //
 // Lap counting is strict: a car must pass all 8 checkpoints in order and
 // then cross the start/finish line, so corner-cutting earns nothing. Live
@@ -179,9 +179,9 @@ export function handleActions(state, actions) {
   const restart = actions & ACTION_RESTART;
 
   switch (state.screen) {
+    // The title screen is the car select: arrows move the highlight and
+    // CONFIRM launches the countdown with the highlighted car in one press.
     case SCREEN_TITLE:
-      if (confirm) state.screen = SCREEN_SELECT;
-      break;
     case SCREEN_SELECT: {
       if (actions & ACTION_LEFT) state.select = (state.select + PLAYER_CARS.length - 1) % PLAYER_CARS.length;
       if (actions & ACTION_RIGHT) state.select = (state.select + 1) % PLAYER_CARS.length;
@@ -208,14 +208,10 @@ export function handleActions(state, actions) {
   }
 }
 
-// Click on a select-screen card picks that car and launches the countdown.
-// Returns true when the click was consumed.
+// Click on a car card picks that car; any click on the title/select screen
+// launches the countdown with the chosen car. Returns true when consumed.
 export function handleClick(state, x, y) {
-  if (state.screen === SCREEN_TITLE) {
-    state.screen = SCREEN_SELECT;
-    return true;
-  }
-  if (state.screen === SCREEN_SELECT) {
+  if (state.screen === SCREEN_TITLE || state.screen === SCREEN_SELECT) {
     for (let i = 0; i < SELECT_CARDS.length; i++) {
       const c = SELECT_CARDS[i];
       if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {

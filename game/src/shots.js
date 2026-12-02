@@ -58,15 +58,16 @@ export function stageShot(name, game, fx, seed = 7) {
   burnCountdown(game, hooks);
 
   if (name === 'race') {
-    // Run the real sim until the player is on the final lap approaching
-    // the start/finish straight, so the cover frame shows the chequered
-    // line with the pack still close and the HUD reading LAP 3/3.
+    // Run the real sim until the player is on the final lap ~220 units
+    // before the start/finish line, so the cover frame shows the chequered
+    // band clearly ahead of the car with the pack still close and the HUD
+    // reading LAP 3/3.
     let guard = 0;
     const p = game.player;
     while (guard < 400) {
       raceStep(game, autopilot(game), STEP, hooks);
       guard += STEP;
-      if (p.lap === LAPS - 1 && p.s > TRACK.length - 550) break;
+      if (p.lap === LAPS - 1 && p.s > TRACK.length - 220) break;
     }
     return;
   }
