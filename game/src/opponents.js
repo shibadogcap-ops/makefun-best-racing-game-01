@@ -96,7 +96,7 @@ export function lineInput(car, track, ctx = {}, opts = {}) {
 
   // Aim point: centreline plus lane offset, tightened toward the middle in
   // corners so the car actually uses the apex.
-  const effOffset = offset * (cornerFactor < 0.9 ? 0.55 : 1) + Math.sin(car.raceTime * 0.7 + (opts.phase || 0)) * 3;
+  const effOffset = offset * (cornerFactor < 0.9 ? 0.7 : 1) + Math.sin(car.raceTime * 0.7 + (opts.phase || 0)) * 3;
   const aim = pointOnTrack(track, targetS, effOffset);
 
   const desired = Math.atan2(aim.y - car.y, aim.x - car.x);
@@ -137,7 +137,7 @@ export function aiInput(entry, track, playerProg) {
 // Convenience for shots.js: drive the player car down the middle of the road.
 export function autopilotInput(car, track, field) {
   car.__limit = field ? field.limit : null;
-  return lineInput(car, track, {}, { offset: -4, paceScale: 1, phase: 0 });
+  return lineInput(car, track, {}, { offset: 0, paceScale: 1, phase: 0 });
 }
 
 // Exposed for tests/debugging: the wrapped arc gap between two cars.

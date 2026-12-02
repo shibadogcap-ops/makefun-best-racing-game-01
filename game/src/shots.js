@@ -4,7 +4,7 @@
 // autopilot for the action shots, so a frame is exactly what the game draws.
 // ?seed=N picks the player car and jitters nothing else; same seed, same frame.
 
-import { STEP, PLAYER_CARS } from './config.js';
+import { STEP, LAPS, PLAYER_CARS } from './config.js';
 import { TRACK } from './track.js';
 import {
   beginCountdown, step as raceStep,
@@ -58,9 +58,15 @@ export function stageShot(name, game, fx, seed = 7) {
   burnCountdown(game, hooks);
 
   if (name === 'race') {
-    // ~34 s of racing: the pack is strung out mid-corner with full HUD up.
-    for (let t = 0; t < 34; t += STEP) {
+    // Run the real sim until the player is on the final lap approaching
+    // the start/finish straight, so the cover frame shows the chequered
+    // line with the pack still close and the HUD reading LAP 3/3.
+    let guard = 0;
+    const p = game.player;
+    while (guard < 400) {
       raceStep(game, autopilot(game), STEP, hooks);
+      guard += STEP;
+      if (p.lap === LAPS - 1 && p.s > TRACK.length - 550) break;
     }
     return;
   }

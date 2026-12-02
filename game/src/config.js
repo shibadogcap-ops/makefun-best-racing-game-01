@@ -68,12 +68,14 @@ export const PLAYER_CARS = [
 ];
 
 // The four AI rivals. skill nudges their pace; offset is their preferred
-// lane position (negative = left of centreline, positive = right).
+// lane position (negative = left of centreline, positive = right). Lanes
+// are spread edge-to-edge so packed cars hold distinct lines instead of
+// drawing on top of each other.
 export const AI_DRIVERS = [
-  { name: 'VEX', colour: '#e04f4f', accent: '#2a0f0f', skill: 1.0, offset: -14, silhouette: 'coupe' },
-  { name: 'ONYX', colour: '#9a6bff', accent: '#1c1430', skill: 0.97, offset: 16, silhouette: 'streamline' },
-  { name: 'JOLT', colour: '#f2f2f2', accent: '#333', skill: 0.94, offset: -8, silhouette: 'buggy' },
-  { name: 'MIRA', colour: '#ff8a3d', accent: '#33200f', skill: 0.9, offset: 10, silhouette: 'coupe' },
+  { name: 'VEX', colour: '#e04f4f', accent: '#2a0f0f', skill: 1.0, offset: -22, silhouette: 'coupe' },
+  { name: 'ONYX', colour: '#9a6bff', accent: '#1c1430', skill: 0.97, offset: 22, silhouette: 'streamline' },
+  { name: 'JOLT', colour: '#f2f2f2', accent: '#333', skill: 0.94, offset: -11, silhouette: 'buggy' },
+  { name: 'MIRA', colour: '#ff8a3d', accent: '#33200f', skill: 0.9, offset: 11, silhouette: 'coupe' },
 ];
 
 // Car-select cards on the title screen (canvas coordinates, 1280x800).

@@ -59,23 +59,27 @@ export function beginCountdown(state) {
   const def = PLAYER_CARS[state.select];
   const player = createCar(def, def.name, { isPlayer: true });
 
-  // Grid: two cars per row, player starts P3 (row 1, right slot).
+  // Grid: two staggered columns either side of the centreline, listed in
+  // finishing order with the player P3. `back` is units before the start
+  // line and `lat` the lateral offset (positive = left of travel). Cars in
+  // the same column sit 72 apart and cross-column neighbours are 48 apart
+  // sideways, so every car reads individually from the chase camera.
   const slots = [
-    { ai: 0, row: 0, slot: -1 }, // VEX takes pole, left side
-    { ai: 1, row: 0, slot: 1 },  // ONYX alongside
-    { ai: 2, row: 1, slot: -1 }, // JOLT
-    { player: true, row: 1, slot: 1 },
-    { ai: 3, row: 2, slot: -1 }, // MIRA at the back
+    { ai: 0, back: 26, lat: -24 },  // VEX takes pole
+    { ai: 1, back: 62, lat: 24 },   // ONYX alongside, other column
+    { player: true, back: 98, lat: -24 },
+    { ai: 2, back: 134, lat: 24 },  // JOLT
+    { ai: 3, back: 170, lat: -24 }, // MIRA at the back
   ];
   state.cars = [player];
   state.ai = [];
   for (const s of slots) {
     if (s.player) {
-      placeOnGrid(player, TRACK, s.row, s.slot);
+      placeOnGrid(player, TRACK, s.back, s.lat);
       continue;
     }
     const entry = f.list[s.ai];
-    placeOnGrid(entry.car, TRACK, s.row, s.slot);
+    placeOnGrid(entry.car, TRACK, s.back, s.lat);
     state.ai.push(entry);
     state.cars.push(entry.car);
   }

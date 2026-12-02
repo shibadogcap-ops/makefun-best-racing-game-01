@@ -32,12 +32,11 @@ export function createCar(def, name, opts = {}) {
   };
 }
 
-// Place a car on the grid: row = opts.row, slot = opts.slot (-1 left, +1
-// right of centreline). s is arc distance; negative values sit before the
-// start line thanks to pointAt's wrap.
-export function placeOnGrid(car, track, row, slot) {
-  const s = track.length - (14 + row * 26);
-  const lat = slot * 20;
+// Place a car on the grid: back = world units before the start line,
+// lat = lateral offset from the centreline (positive = left of travel).
+// s is arc distance; values past the line wrap thanks to pointAt.
+export function placeOnGrid(car, track, back, lat) {
+  const s = track.length - back;
   const p = pointOnTrack(track, s, lat);
   car.x = p.x; car.y = p.y; car.angle = p.angle;
   car.vx = 0; car.vy = 0;

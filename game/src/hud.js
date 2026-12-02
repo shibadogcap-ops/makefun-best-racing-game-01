@@ -18,8 +18,8 @@ const DIM = 'rgba(242,239,230,0.55)';
 const PANEL = 'rgba(14,17,24,0.72)';
 const GOLD = '#e8b93c';
 
-function panel(ctx, x, y, w, h, r = 10) {
-  ctx.fillStyle = PANEL;
+function panel(ctx, x, y, w, h, r = 10, fill = PANEL) {
+  ctx.fillStyle = fill;
   ctx.strokeStyle = 'rgba(255,255,255,0.14)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -231,6 +231,10 @@ function drawTitleSelect(ctx, game) {
       ctx.roundRect(c.x - 3, c.y - 3, c.w + 6, c.h + 6, 16);
       ctx.stroke();
     }
+    // Selected badge at the top of the card, clear of the sprite and bars.
+    if (active) {
+      text(ctx, '★ SELECTED', c.x + c.w / 2, c.y + 22, 14, GOLD, 'center', 800);
+    }
     // Car sprite, slightly angled for style.
     drawCarSprite(ctx, def, {
       x: c.x + c.w / 2, y: c.y + 108, angle: -0.35, scale: 1.7, shadow: true,
@@ -251,7 +255,6 @@ function drawTitleSelect(ctx, game) {
       ctx.fillStyle = active ? def.colour : 'rgba(255,255,255,0.45)';
       ctx.fillRect(c.x + 66, by - 4, 130 * clamp(v, 0, 1), 8);
     });
-    if (active) text(ctx, '▸ SELECTED', c.x + c.w / 2, c.y + c.h - 18, 14, GOLD, 'center');
   });
 
   text(ctx, '← → choose car · ENTER / click to start', VIEW_W / 2, 660, 18, INK, 'center', 600);
@@ -268,13 +271,15 @@ function drawPause(ctx) {
 }
 
 function drawResults(ctx, game) {
-  ctx.fillStyle = 'rgba(8,11,17,0.6)';
+  // Heavy dim over the whole scene plus a fully opaque panel, so cars and
+  // track detail never bleed through the standings text.
+  ctx.fillStyle = 'rgba(8,11,17,0.78)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   const pw = 560;
   const ph = 460;
   const px = VIEW_W / 2 - pw / 2;
   const py = VIEW_H / 2 - ph / 2;
-  panel(ctx, px, py, pw, ph, 16);
+  panel(ctx, px, py, pw, ph, 16, '#141824');
 
   text(ctx, 'RACE COMPLETE', VIEW_W / 2, py + 44, 34, INK, 'center');
   const playerRes = game.results?.find((r) => r.isPlayer);
